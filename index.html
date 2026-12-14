@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Event Registration</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f8;
+            margin: 0;
+            padding: 30px 15px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #244f98;
+        }
+
+        .intro {
+            text-align: center;
+            color: #555;
+            margin-bottom: 25px;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        label, legend {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input:not([type="radio"]):not([type="checkbox"]),
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #aaa;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        input:focus-visible,
+        select:focus-visible,
+        button:focus-visible {
+            outline: 3px solid orange;
+            outline-offset: 3px;
+        }
+
+        fieldset {
+            border: none;
+            padding: 0;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+            font-weight: normal;
+        }
+
+        .option input {
+            width: 17px;
+            height: 17px;
+        }
+
+        .error {
+            color: #b00020;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .error:not(:empty)::before {
+            content: "⚠ ";
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #244f98;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #17396f;
+        }
+
+        .confirmation {
+            text-align: center;
+            color: #176044;
+        }
+
+        .summary {
+            text-align: left;
+            background: #f1f5fb;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            color: #222;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Event Registration</h1>
+
+        <p class="intro">
+            Register for our college event by filling in the details below.
+        </p>
+
+        <form id="registrationForm" novalidate>
+
+            <div class="field">
+                <label for="name">Full Name *</label>
+                <input type="text" id="name" name="name"
+                       aria-describedby="nameError" required>
+                <p class="error" id="nameError"></p>
+            </div>
+
+            <div class="field">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email"
+                       aria-describedby="emailError" required>
+                <p class="error" id="emailError"></p>
+            </div>
+
+            <div class="field">
+                <label for="phone">Phone Number *</label>
+                <input type="tel" id="phone" name="phone"
+                       maxlength="10" inputmode="numeric"
+                       aria-describedby="phoneError" required>
+                <p class="error" id="phoneError"></p>
+            </div>
+
+            <div class="field">
+                <label for="year">Year of Study *</label>
+                <select id="year" name="year"
+                        aria-describedby="yearError" required>
+                    <option value="">Select your year</option>
+                    <option value="1st Year">1st Year</option>
+                    <option value="2nd Year">2nd Year</option>
+                    <option value="3rd Year">3rd Year</option>
+                    <option value="4th Year">4th Year</option>
+                </select>
+                <p class="error" id="yearError"></p>
+            </div>
+
+            <fieldset class="field" aria-describedby="workshopError">
+                <legend>Choose a Workshop *</legend>
+
+                <label class="option">
+                    <input type="radio" name="workshop"
+                           value="Web Development">
+                    Web Development
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="workshop"
+                           value="Artificial Intelligence">
+                    Artificial Intelligence
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="workshop"
+                           value="Cyber Security">
+                    Cyber Security
+                </label>
+
+                <p class="error" id="workshopError"></p>
+            </fieldset>
+
+            <div class="field">
+                <label class="option" for="terms">
+                    <input type="checkbox" id="terms" name="terms">
+                    I agree to the terms and conditions. *
+                </label>
+                <p class="error" id="termsError"></p>
+            </div>
+
+            <button type="submit">Submit Registration</button>
+
+        </form>
+
+        <section id="confirmation" class="confirmation"
+                 tabindex="-1" hidden>
+            <h2>✓ Registration Successful!</h2>
+            <p>Your registration details:</p>
+
+            <div class="summary" id="summary"></div>
+
+            <button type="button" id="resetButton">
+                Register Another Person
+            </button>
+        </section>
+
+        <p id="status" role="status"
+           aria-live="polite" aria-atomic="true"></p>
+
+    </div>
+
+    <script>
+        const form = document.getElementById("registrationForm");
+
+        const confirmation =
+            document.getElementById("confirmation");
+
+        const summary = document.getElementById("summary");
+
+        const status = document.getElementById("status");
+
+        const errors = {
+            name: document.getElementById("nameError"),
+            email: document.getElementById("emailError"),
+            phone: document.getElementById("phoneError"),
+            year: document.getElementById("yearError"),
+            workshop: document.getElementById("workshopError"),
+            terms: document.getElementById("termsError")
+        };
+
+        function validateForm() {
+
+            let valid = true;
+
+            Object.values(errors).forEach(error => {
+                error.textContent = "";
+            });
+
+            const name = form.name.value.trim();
+            const email = form.email.value.trim();
+            const phone = form.phone.value.trim();
+            const year = form.year.value;
+            const workshop =
+                form.querySelector('input[name="workshop"]:checked');
+            const terms = form.terms.checked;
+
+            if (name === "") {
+                errors.name.textContent =
+                    "Please enter your name.";
+                valid = false;
+            }
+
+            const emailPattern =
+                /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+            if (email === "") {
+                errors.email.textContent =
+                    "Please enter your email.";
+                valid = false;
+            } else if (!emailPattern.test(email)) {
+                errors.email.textContent =
+                    "Please enter a valid email address.";
+                valid = false;
+            }
+
+            if (phone === "") {
+                errors.phone.textContent =
+                    "Please enter your phone number.";
+                valid = false;
+            } else if (!/^\d{10}$/.test(phone)) {
+                errors.phone.textContent =
+                    "Phone number must contain exactly 10 digits.";
+                valid = false;
+            }
+
+            if (year === "") {
+                errors.year.textContent =
+                    "Please select your year of study.";
+                valid = false;
+            }
+
+            if (!workshop) {
+                errors.workshop.textContent =
+                    "Please choose a workshop.";
+                valid = false;
+            }
+
+            if (!terms) {
+                errors.terms.textContent =
+                    "Please accept the terms and conditions.";
+                valid = false;
+            }
+
+            if (!valid) {
+                status.textContent =
+                    "Please correct the errors in the form.";
+
+                const firstInvalid = [
+                    ["name", form.name],
+                    ["email", form.email],
+                    ["phone", form.phone],
+                    ["year", form.year],
+                    ["workshop", form.querySelector('input[name="workshop"]')],
+                    ["terms", form.terms]
+                ].find(([key]) => errors[key].textContent !== "");
+
+                if (firstInvalid) {
+                    firstInvalid[1].focus();
+                }
+
+                return false;
+            }
+
+            return true;
+        }
+
+        form.addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            if (!validateForm()) {
+                return;
+            }
+
+            const data = new FormData(form);
+
+            const details = [
+                ["Name", data.get("name").trim()],
+                ["Email", data.get("email").trim()],
+                ["Phone", data.get("phone").trim()],
+                ["Year", data.get("year")],
+                ["Workshop", data.get("workshop")]
+            ];
+
+            summary.replaceChildren();
+
+            details.forEach(([label, value]) => {
+                const paragraph = document.createElement("p");
+                const strong = document.createElement("strong");
+
+                strong.textContent = label + ": ";
+                paragraph.append(strong, document.createTextNode(value));
+
+                summary.appendChild(paragraph);
+            });
+
+            form.hidden = true;
+            confirmation.hidden = false;
+            confirmation.focus();
+
+            status.textContent =
+                "Registration successful!";
+        });
+
+        // Clear or update errors when users correct their inputs.
+
+        form.name.addEventListener("input", () => {
+            errors.name.textContent =
+                form.name.value.trim() ? "" : "Please enter your name.";
+        });
+
+        form.email.addEventListener("input", () => {
+            const value = form.email.value.trim();
+            errors.email.textContent =
+                value === "" ? "Please enter your email." :
+                /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) ? "" :
+                "Please enter a valid email address.";
+        });
+
+        form.phone.addEventListener("input", () => {
+            const value = form.phone.value.trim();
+            errors.phone.textContent =
+                value === "" ? "Please enter your phone number." :
+                /^\d{10}$/.test(value) ? "" :
+                "Phone number must contain exactly 10 digits.";
+        });
+
+        form.year.addEventListener("change", () => {
+            errors.year.textContent =
+                form.year.value ? "" : "Please select your year of study.";
+        });
+
+        form.querySelectorAll('input[name="workshop"]')
+            .forEach(radio => {
+                radio.addEventListener("change", () => {
+                    errors.workshop.textContent = "";
+                });
+            });
+
+        form.terms.addEventListener("change", () => {
+            errors.terms.textContent =
+                form.terms.checked ? "" :
+                "Please accept the terms and conditions.";
+        });
+
+        document.getElementById("resetButton")
+            .addEventListener("click", () => {
+
+                form.reset();
+
+                Object.values(errors).forEach(error => {
+                    error.textContent = "";
+                });
+
+                confirmation.hidden = true;
+                form.hidden = false;
+
+                status.textContent =
+                    "Form ready for another registration.";
+
+                form.name.focus();
+            });
+    </script>
+
+</body>
+</html>
